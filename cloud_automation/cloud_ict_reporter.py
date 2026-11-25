@@ -48,18 +48,18 @@ TIMEFRAME = determine_timeframe()
 
 # 5 大監控商品對應
 SYMBOLS = [
-    {"id": "^TWII", "name": "臺股加權/臺指結構 (^TWII)", "type": "index"},
-    {"id": "NQ=F", "name": "那斯達克期貨 (NQ=F)", "type": "future"},
-    {"id": "^HSI", "name": "恆生指數/期貨 (^HSI)", "type": "index"},
-    {"id": "TWD=X", "name": "美元/新台幣 (TWD=X)", "type": "forex"},
-    {"id": "BTC-USD", "name": "比特幣 (BTC-USD)", "type": "crypto"}
+    {"id": "^TWII", "name": "TWII (Taiwan Weighted)", "type": "index"},
+    {"id": "NQ=F", "name": "NQ=F (Nasdaq 100 Futures)", "type": "future"},
+    {"id": "^HSI", "name": "HSI (Hang Seng Futures)", "type": "index"},
+    {"id": "TWD=X", "name": "USD/TWD", "type": "forex"},
+    {"id": "BTC-USD", "name": "BTC/USD", "type": "crypto"}
 ]
 
 # 抓取 Yahoo Finance K 線數據
 def fetch_candles(symbol: str, timeframe: str = "1D"):
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
     interval = "60m" if timeframe.upper() in ["60M", "1H", "60"] else "1d"
-    range_str = "5d" if interval == "60m" else "60d"
+    range_str = "10d" if interval == "60m" else "60d"
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?interval={interval}&range={range_str}"
     
     try:
@@ -187,54 +187,107 @@ def analyze_ict(df: pd.DataFrame, symbol_name: str, timeframe: str):
         "reason": reason
     }
 
-# 繪製專業 K 線圖 (使用 mplfinance 或 matplotlib)
+# 繪製專業 K 線圖 (TradingView 緊湊連續燭台風格)
 def generate_chart(df: pd.DataFrame, analysis: dict, filepath: str):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    import matplotlib.dates as mdates
     from matplotlib.patches import Rectangle
 
-    fig, ax = plt.subplots(figsize=(12, 6.5), dpi=150)
-    fig.patch.set_facecolor("#131722")
-    ax.set_facecolor("#131722")
+    # 僅取最近 45 根 K 線，保持視覺清爽且細節清晰
+    display_df = df.tail(45).copy()
+    n = len(display_df)
 
-    # 繪製 K 線
-    dates = mdates.date2num(df.index)
-    width = 0.6 if len(df) < 50 else 0.4
-    
-    for i in range(len(df)):
-        row = df.iloc[i]
-        date = dates[i]
-        color = "#089981" if row["close"] >= row["open"] else "#f23645"  # TradingView 綠紅
-        # 影線
-        ax.plot([date, date], [row["low"], row["high"]], color=color, linewidth=1.2)
-        # 實體
-        h = abs(row["close"] - row["open"])
-        y = min(row["open"], row["close"])
-        rect = Rectangle((date - width/2, y), width, max(h, 0.001), facecolor=color, edgecolor=color)
+    fig, ax = plt.subplots(figsize=(13, 7), dpi=160)
+    bg_color = "#131722"
+    grid_color = "#2A2E39"
+    up_color = "#089981"    # TradingView 質感綠
+    down_color = "#F23645"  # TradingView 質感紅
+
+    fig.patch.set_facecolor(bg_color)
+    ax.set_facecolor(bg_color)
+
+    # 使用整數索引 0 ~ n-1 繪製 (無週末與休市大斷層，等間距連貫 K 線)
+    candle_width = 0.68
+
+    for i in range(n):
+        row = display_df.iloc[i]
+        is_up = row["close"] >= row["open"]
+        color = up_color if is_up else down_color
+
+        # 上下影線
+        ax.vlines(x=i, ymin=row["low"], ymax=row["high"], color=color, linewidth=1.2, zorder=3)
+
+        # 燭身實體
+        y_bottom = min(row["open"], row["close"])
+        h = max(abs(row["close"] - row["open"]), 0.0001)
+        rect = Rectangle(
+            (i - candle_width / 2, y_bottom),
+            candle_width,
+            h,
+            facecolor=color,
+            edgecolor=color,
+            linewidth=0.8,
+            zorder=4
+        )
         ax.add_patch(rect)
 
-    # 繪製 PDH / PDL 水平線
-    ax.axhline(analysis["pdh"], color="#2962FF", linestyle="--", linewidth=1.2, label=f"PDH: {analysis['pdh']:.2f}")
-    ax.axhline(analysis["pdl"], color="#FF6D00", linestyle="--", linewidth=1.2, label=f"PDL: {analysis['pdl']:.2f}")
-    ax.axhline(analysis["equilibrium"], color="#787B86", linestyle=":", linewidth=1, label=f"50% EQ: {analysis['equilibrium']:.2f}")
+    # 繪製 PDH / PDL / 50% EQ 水平線 (帶右側即時價格標籤)
+    ax.axhline(analysis["pdh"], color="#2962FF", linestyle="--", linewidth=1.2, alpha=0.9, zorder=2, label=f"PDH: {analysis['pdh']:.2f}")
+    ax.axhline(analysis["pdl"], color="#FF6D00", linestyle="--", linewidth=1.2, alpha=0.9, zorder=2, label=f"PDL: {analysis['pdl']:.2f}")
+    ax.axhline(analysis["equilibrium"], color="#787B86", linestyle=":", linewidth=1.1, alpha=0.8, zorder=2, label=f"50% EQ: {analysis['equilibrium']:.2f}")
 
-    # 繪製 FVG 失衡區塊 (若有)
+    # 繪製 FVG 失衡區塊 (帶陰影標示)
     if analysis.get("bullish_fvg"):
         fvg = analysis["bullish_fvg"]
-        ax.axhspan(fvg["bottom"], fvg["top"], color="#089981", alpha=0.2, label="Bullish FVG")
+        ax.axhspan(fvg["bottom"], fvg["top"], color="#089981", alpha=0.18, zorder=1, label="Bullish FVG")
     if analysis.get("bearish_fvg"):
         fvg = analysis["bearish_fvg"]
-        ax.axhspan(fvg["bottom"], fvg["top"], color="#f23645", alpha=0.2, label="Bearish FVG")
+        ax.axhspan(fvg["bottom"], fvg["top"], color="#F23645", alpha=0.18, zorder=1, label="Bearish FVG")
 
-    # 標題與軸線美化
-    ax.set_title(f"{analysis['symbol']} ({analysis['timeframe']}) - ICT 2022 Structure Analysis", color="#D1D4DC", fontsize=14, weight="bold", pad=12)
-    ax.tick_params(colors="#787B86", which="both")
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%d %H:%M" if "60" in analysis['timeframe'] else "%Y-%m-%d"))
-    plt.xticks(rotation=20)
-    ax.grid(True, color="#2A2E39", linestyle="--", alpha=0.6)
-    ax.legend(loc="upper left", facecolor="#1E222D", edgecolor="#363A45", labelcolor="#D1D4DC", fontsize=9)
+    # X 軸時間刻度（均勻選取 6~8 個時間標籤）
+    step = max(1, n // 7)
+    tick_indices = list(range(0, n, step))
+    if (n - 1) not in tick_indices:
+        tick_indices.append(n - 1)
+
+    tf_is_intraday = "60" in str(analysis["timeframe"]).lower()
+    time_format = "%m/%d %H:%M" if tf_is_intraday else "%Y-%m-%d"
+    x_labels = [display_df.index[idx].strftime(time_format) for idx in tick_indices]
+
+    ax.set_xticks(tick_indices)
+    ax.set_xticklabels(x_labels, rotation=0, color="#787B86", fontsize=9.5)
+    ax.set_xlim(-1, n)
+
+    # Y 軸刻度美化
+    ax.tick_params(axis="y", colors="#787B86", labelsize=9.5)
+    ax.yaxis.tick_right()
+    ax.yaxis.set_label_position("right")
+
+    # 邊框與網格線
+    for spine in ax.spines.values():
+        spine.set_color(grid_color)
+    ax.grid(True, color=grid_color, linestyle="--", alpha=0.45, zorder=1)
+
+    # 標題 (純英文避開環境中文字型缺字)
+    ax.set_title(
+        f"{analysis['symbol']} [{analysis['timeframe']}] - ICT 2022 Market Structure",
+        color="#D1D4DC",
+        fontsize=14,
+        weight="bold",
+        pad=14,
+        loc="left"
+    )
+
+    # 圖例
+    ax.legend(
+        loc="upper left",
+        facecolor="#1E222D",
+        edgecolor="#363A45",
+        labelcolor="#D1D4DC",
+        fontsize=9,
+        framealpha=0.9
+    )
 
     plt.tight_layout()
     plt.savefig(filepath, facecolor=fig.get_facecolor(), edgecolor="none")
