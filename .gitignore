@@ -7,3 +7,6 @@ tradingview-mcp/
 __pycache__/
 *.pyc
 .gemini/
+
+.venv/
+sync.log

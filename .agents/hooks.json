@@ -1,0 +1,17 @@
+{
+  "modern-web-security-gate": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./scripts/modern-web-gate.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

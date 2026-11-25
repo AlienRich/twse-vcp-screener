@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+node /home/aasun731/DataSelect/tradingview-mcp/src/cli/index.js "$@"
