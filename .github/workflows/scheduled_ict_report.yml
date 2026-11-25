@@ -1,12 +1,7 @@
 name: ICT 2022 Scheduled Telegram Reporter
 
 on:
-  schedule:
-    # 台灣時間 06:00 (UTC 22:00 前一天週日~週四) -> 自動執行 1D 日線圖分析
-    - cron: '0 22 * * 0-4'
-    # 台灣時間 09:50, 11:50, 13:50 (UTC 01:50, 03:50, 05:50 週一~週五) -> 自動執行 60m (1小時圖) 分析
-    - cron: '50 1,3,5 * * 1-5'
-  # 支援在 GitHub 網頁上手動點擊「Run workflow」隨時測試
+  # 支援 cron-job.org 遠端精準定時 Webhook 觸發，以及在 GitHub 網頁上手動點擊「Run workflow」
   workflow_dispatch:
     inputs:
       timeframe:
