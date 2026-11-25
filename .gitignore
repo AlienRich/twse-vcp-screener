@@ -1,0 +1,9 @@
+.env
+logs/
+screenshots/
+cloud_screenshots/
+node_modules/
+tradingview-mcp/
+__pycache__/
+*.pyc
+.gemini/

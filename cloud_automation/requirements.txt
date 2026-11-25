@@ -1,0 +1,5 @@
+yfinance>=0.2.36
+mplfinance>=0.12.10b0
+pandas>=2.0.0
+requests>=2.31.0
+google-genai>=0.1.1
