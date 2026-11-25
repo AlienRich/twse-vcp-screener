@@ -10,3 +10,4 @@ __pycache__/
 
 .venv/
 sync.log
+.sync_in_progress
