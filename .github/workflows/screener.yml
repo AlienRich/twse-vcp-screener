@@ -1,10 +1,8 @@
 name: TWSE Daily VCP & Surge Screener
 
 on:
-  schedule:
-    # 每天台灣時間 18:05 (UTC 10:05) 自動執行
-    - cron: '5 10 * * 1-5'
-  workflow_dispatch: # 支援手動一鍵觸發
+  # 已停用內建 cron 排程，改由外部 cron-job.org 精確準時呼叫點火
+  workflow_dispatch: # 支援外部 API 與手動一鍵觸發
 
 permissions:
   contents: write
@@ -33,7 +31,12 @@ jobs:
       - name: 安裝 Python 依賴
         run: |
           pip install --upgrade pip
-          pip install pandas numpy matplotlib yfinance requests
+          pip install pandas numpy matplotlib requests
+
+      - name: 清理超過 14 天的歷史圖檔 (避免塞爆空間)
+        run: |
+          echo "🧹 開始清理超過 14 天的舊圖檔..."
+          find twse_screener/docs/charts -name "*.webp" -type f -mtime +14 -delete || true
 
       - name: 執行每日波段量化掃描與雲端繪圖
         env:
