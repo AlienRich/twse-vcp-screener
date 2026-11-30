@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TWSE 精選波段量化雷達 - VCP & 大飆股 DNA 相簿</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+  <style>
+    :root {
+      --bg-color: #0f1318;
+      --card-bg: #1a1f29;
+      --border-color: #2b3342;
+      --text-main: #f0f3f6;
+      --text-muted: #9aa5b5;
+      --accent-gold: #ffc107;
+      --accent-cyan: #00bcd4;
+      --accent-green: #4caf50;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 24px 16px;
+    }
+    header {
+      max-width: 1280px;
+      margin: 0 auto 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    h1 { font-size: 1.5rem; font-weight: 700; color: #ffffff; }
+    .meta-tag {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: #232a38;
+      padding: 6px 12px;
+      border-radius: 6px;
+    }
+    .filters {
+      max-width: 1280px;
+      margin: 0 auto 20px;
+      display: flex;
+      gap: 8px;
+    }
+    .filter-btn {
+      background: #232a38;
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: #2962ff;
+      color: #ffffff;
+      border-color: #2962ff;
+    }
+    /* 響應式相簿卡片佈局 (CSS Grid) */
+    .gallery-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 20px;
+    }
+    .stock-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stock-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .card-header {
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #151922;
+    }
+    .stock-title { font-size: 1.1rem; font-weight: 700; color: #fff; }
+    .badge-surge {
+      font-size: 0.75rem;
+      background: rgba(255, 193, 7, 0.15);
+      color: var(--accent-gold);
+      border: 1px solid var(--accent-gold);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .img-container {
+      position: relative;
+      background: #131722;
+      aspect-ratio: 11 / 6.5;
+      cursor: zoom-in;
+    }
+    .img-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .card-footer {
+      padding: 12px 16px;
+      font-size: 0.85rem;
+      background: #151922;
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* 原生 <dialog> 燈箱樣式 (Google Modern Web Guidance) */
+    dialog#image-lightbox {
+      background: #131722;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      max-width: 92vw;
+      max-height: 90vh;
+      margin: auto;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.8);
+      color: #fff;
+    }
+    dialog#image-lightbox:modal {
+      overscroll-behavior: contain;
+    }
+    dialog#image-lightbox::backdrop {
+      background: rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .lightbox-content img {
+      max-width: 88vw;
+      max-height: 75vh;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      background: #2b3342;
+      border: none;
+      color: #fff;
+      font-size: 1.2rem;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>📈 TWSE 精選波段量化雷達</h1>
+      <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px;">母池：MSCI ＋ 主動型基金前十大持股 ＋ 核心ETF ｜ 策略：VCP 波動收縮 ＋ ICT 2022 ＋ 大飆股 DNA</p>
+    </div>
+    <div id="scan-date" class="meta-tag">最後掃描：載入中...</div>
+  </header>
+
+  <nav class="filters" aria-label="篩選條件">
+    <button class="filter-btn active" data-filter="all">全部符合 (<span id="count-all">0</span>)</button>
+    <button class="filter-btn" data-filter="surge">⭐️ 符合大飆股 DNA (<span id="count-surge">0</span>)</button>
+  </nav>
+
+  <main class="gallery-grid" id="gallery-container">
+    <!-- 卡片將由安全 JS 渲染 -->
+  </main>
+
+  <!-- 原生 Accessible Modal Dialog -->
+  <dialog id="image-lightbox" aria-labelledby="lightbox-title">
+    <button class="lightbox-close" id="lightbox-close-btn" aria-label="關閉放大圖">✕</button>
+    <div class="lightbox-content">
+      <h2 id="lightbox-title" style="font-size: 1rem; margin-bottom: 8px;">放大檢視</h2>
+      <img id="lightbox-img" src="" alt="股票技術線圖放大圖">
+    </div>
+  </dialog>
+
+  <script>
+    // 嚴格遵循 Google Secure Coding：無 innerHTML，使用 DOM API
+    document.addEventListener("DOMContentLoaded", async () => {
+      const container = document.getElementById("gallery-container");
+      const lightbox = document.getElementById("image-lightbox");
+      const lightboxImg = document.getElementById("lightbox-img");
+      const lightboxTitle = document.getElementById("lightbox-title");
+      const closeBtn = document.getElementById("lightbox-close-btn");
+
+      closeBtn.addEventListener("click", () => lightbox.close());
+      lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) lightbox.close();
+      });
+
+      try {
+        const res = await fetch("data/latest_scan.json");
+        if (!res.ok) throw new Error("無掃描資料");
+        const data = await res.json();
+
+        document.getElementById("scan-date").textContent = `最後掃描：${data.date || "今天"}`;
+        const items = data.stocks || [];
+        document.getElementById("count-all").textContent = items.length;
+        document.getElementById("count-surge").textContent = items.filter(s => s.is_surge).length;
+
+        renderCards(items, "all");
+
+        document.querySelectorAll(".filter-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            renderCards(items, btn.dataset.filter);
+          });
+        });
+
+      } catch (err) {
+        container.textContent = "目前無篩選資料或正在產生中...";
+      }
+
+      function renderCards(stocks, filter) {
+        container.replaceChildren(); // 清空
+
+        const filtered = filter === "surge" ? stocks.filter(s => s.is_surge) : stocks;
+        if (filtered.length === 0) {
+          const empty = document.createElement("p");
+          empty.textContent = "今日無符合該條件之標的，市場整理中。";
+          empty.style.color = "var(--text-muted)";
+          container.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach((stock, index) => {
+          const card = document.createElement("article");
+          card.className = "stock-card";
+
+          const header = document.createElement("div");
+          header.className = "card-header";
+          const title = document.createElement("span");
+          title.className = "stock-title";
+          title.textContent = `${stock.ticker} ${stock.name}`;
+          header.appendChild(title);
+
+          if (stock.is_surge) {
+            const badge = document.createElement("span");
+            badge.className = "badge-surge";
+            badge.textContent = "⭐️ 大飆股DNA";
+            header.appendChild(badge);
+          }
+
+          const imgBox = document.createElement("div");
+          imgBox.className = "img-container";
+          const img = document.createElement("img");
+          img.src = stock.chart_url;
+          img.alt = `${stock.ticker} 技術線圖`;
+          img.loading = index < 4 ? "eager" : "lazy";
+          if (index < 4) img.setAttribute("fetchpriority", "high");
+
+          imgBox.addEventListener("click", () => {
+            lightboxImg.src = stock.chart_url;
+            lightboxTitle.textContent = `${stock.ticker} ${stock.name} - 完整技術結構`;
+            lightbox.showModal();
+          });
+          imgBox.appendChild(img);
+
+          const footer = document.createElement("div");
+          footer.className = "card-footer";
+          const p1 = document.createElement("span");
+          p1.textContent = `買進: ${stock.pivot_price} | 停損: ${stock.stop_loss}`;
+          const p2 = document.createElement("span");
+          p2.style.color = "var(--accent-green)";
+          p2.textContent = `風報比 1:${stock.risk_reward}`;
+          footer.appendChild(p1);
+          footer.appendChild(p2);
+
+          card.appendChild(header);
+          card.appendChild(imgBox);
+          card.appendChild(footer);
+          container.appendChild(card);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
