@@ -9,10 +9,10 @@
 6. 發送 Telegram 結構化推播
 """
 
-import datetime
 import json
 import os
 import sys
+from datetime import datetime, date, timedelta
 from typing import List
 import pandas as pd
 import requests
@@ -164,7 +164,7 @@ def fetch_stock_data(ticker: str) -> pd.DataFrame:
 
 
 def run_pipeline():
-    today_str = datetime.date.today().strftime("%Y-%m-%d")
+    today_str = date.today().strftime("%Y-%m-%d")
     print(f"🚀 開始執行每日波段量化掃描: {today_str} ...")
 
     universe = load_universe()
