@@ -15,7 +15,7 @@ import os
 import sys
 from typing import List
 import pandas as pd
-import yfinance as yf
+import requests
 
 from universe_manager import load_universe
 from strategy_engine import (
