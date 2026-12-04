@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none';">
+  <title>TradingView 現役 5 支正式策略完整簡介與 12 商品回測總表</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      /* Light theme base tokens */
+      --bg-light: #f5f7fb;
+      --surface-light: #ffffff;
+      --surface-alt-light: #f8fafc;
+      --border-light: #dce3ee;
+      --border-strong-light: #b8c4d9;
+      --text-light: #111827;
+      --muted-light: #4b5563;
+      --accent-light: #1d4ed8;
+      --accent-soft-light: #eff6ff;
+
+      /* Dark theme base tokens */
+      --bg-dark: #0b1120;
+      --surface-dark: #111827;
+      --surface-alt-dark: #162033;
+      --border-dark: #263248;
+      --border-strong-dark: #3b4b6b;
+      --text-dark: #f1f5f9;
+      --muted-dark: #94a3b8;
+      --accent-dark: #60a5fa;
+      --accent-soft-dark: #172554;
+
+      /* Winner highlight tokens (WCAG AA contrast in both modes) */
+      --win-net-bg-light: #dcfce7;  --win-net-fg-light: #14532d;
+      --win-net-bg-dark: #14532d;   --win-net-fg-dark: #bbf7d0;
+
+      --win-pf-bg-light: #dbeafe;   --win-pf-fg-light: #1e3a8a;
+      --win-pf-bg-dark: #1e3a8a;    --win-pf-fg-dark: #bfdbfe;
+
+      --win-ndd-bg-light: #fef3c7;  --win-ndd-fg-light: #78350f;
+      --win-ndd-bg-dark: #78350f;   --win-ndd-fg-dark: #fde68a;
+
+      --win-ml-bg-light: #ede9fe;   --win-ml-fg-light: #4c1d95;
+      --win-ml-bg-dark: #4c1d95;    --win-ml-fg-dark: #ddd6fe;
+
+      --win-wr-bg-light: #e0f2fe;   --win-wr-fg-light: #0c4a6e;
+      --win-wr-bg-dark: #0c4a6e;    --win-wr-fg-dark: #bae6fd;
+
+      --neg-fg-light: #b91c1c;      --neg-fg-dark: #fca5a5;
+      --champ-bg-light: #fffbeb;    --champ-bg-dark: #1f2433;
+      --sym-odd-light: #f8fafc;     --sym-odd-dark: #131c2e;
+
+      /* Default resolved (light) with prefers-color-scheme fallback */
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --border: var(--border-light);
+      --border-strong: var(--border-strong-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-soft: var(--accent-soft-light);
+
+      --win-net-bg: var(--win-net-bg-light); --win-net-fg: var(--win-net-fg-light);
+      --win-pf-bg: var(--win-pf-bg-light);   --win-pf-fg: var(--win-pf-fg-light);
+      --win-ndd-bg: var(--win-ndd-bg-light); --win-ndd-fg: var(--win-ndd-fg-light);
+      --win-ml-bg: var(--win-ml-bg-light);   --win-ml-fg: var(--win-ml-fg-light);
+      --win-wr-bg: var(--win-wr-bg-light);   --win-wr-fg: var(--win-wr-fg-light);
+      --neg-fg: var(--neg-fg-light);
+      --champ-bg: var(--champ-bg-light);
+      --sym-odd: var(--sym-odd-light);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --border: var(--border-dark);
+        --border-strong: var(--border-strong-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-soft: var(--accent-soft-dark);
+
+        --win-net-bg: var(--win-net-bg-dark); --win-net-fg: var(--win-net-fg-dark);
+        --win-pf-bg: var(--win-pf-bg-dark);   --win-pf-fg: var(--win-pf-fg-dark);
+        --win-ndd-bg: var(--win-ndd-bg-dark); --win-ndd-fg: var(--win-ndd-fg-dark);
+        --win-ml-bg: var(--win-ml-bg-dark);   --win-ml-fg: var(--win-ml-fg-dark);
+        --win-wr-bg: var(--win-wr-bg-dark);   --win-wr-fg: var(--win-wr-fg-dark);
+        --neg-fg: var(--neg-fg-dark);
+        --champ-bg: var(--champ-bg-dark);
+        --sym-odd: var(--sym-odd-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+
+        --win-net-bg: light-dark(var(--win-net-bg-light), var(--win-net-bg-dark));
+        --win-net-fg: light-dark(var(--win-net-fg-light), var(--win-net-fg-dark));
+        --win-pf-bg: light-dark(var(--win-pf-bg-light), var(--win-pf-bg-dark));
+        --win-pf-fg: light-dark(var(--win-pf-fg-light), var(--win-pf-fg-dark));
+        --win-ndd-bg: light-dark(var(--win-ndd-bg-light), var(--win-ndd-bg-dark));
+        --win-ndd-fg: light-dark(var(--win-ndd-fg-light), var(--win-ndd-fg-dark));
+        --win-ml-bg: light-dark(var(--win-ml-bg-light), var(--win-ml-bg-dark));
+        --win-ml-fg: light-dark(var(--win-ml-fg-light), var(--win-ml-fg-dark));
+        --win-wr-bg: light-dark(var(--win-wr-bg-light), var(--win-wr-bg-dark));
+        --win-wr-fg: light-dark(var(--win-wr-fg-light), var(--win-wr-fg-dark));
+        --neg-fg: light-dark(var(--neg-fg-light), var(--neg-fg-dark));
+        --champ-bg: light-dark(var(--champ-bg-light), var(--champ-bg-dark));
+        --sym-odd: light-dark(var(--sym-odd-light), var(--sym-odd-dark));
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+    }
+
+    /* Accessible visually-hidden utility */
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link:focus-visible {
+      position: fixed;
+      inset-block-start: 12px;
+      inset-inline-start: 12px;
+      z-index: 1000;
+      padding: 0.6rem 1rem;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 8px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    :where(a:any-link, button, [tabindex="0"]):focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-inline-size: 1320px;
+      margin-inline: auto;
+      padding-inline: clamp(1rem, 2.5vw, 2rem);
+    }
+
+    /* Header */
+    header.hero {
+      background: var(--surface);
+      border-block-end: 1px solid var(--border);
+      padding-block: 2rem 1.5rem;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-block-end: 0.75rem;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-sub {
+      margin: 0 0 1.25rem;
+      color: var(--muted);
+      max-inline-size: 76ch;
+    }
+
+    nav.toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    nav.toc a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 40px;
+      padding: 0.4rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    nav.toc a:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    main {
+      padding-block: 2rem 4rem;
+    }
+
+    section {
+      margin-block-end: 3rem;
+    }
+
+    h2 {
+      font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+      margin: 0 0 0.5rem;
+      padding-block-end: 0.5rem;
+      border-block-end: 2px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    h3 {
+      font-size: 1.12rem;
+      margin: 1.25rem 0 0.5rem;
+    }
+
+    .section-note {
+      margin: 0 0 1.25rem;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    /* Shared Rules Callout */
+    .callout {
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      border-inline-start: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-block-end: 1.5rem;
+    }
+    .callout strong { color: var(--accent); }
+    .callout ul { margin: 0.4rem 0 0; padding-inline-start: 1.25rem; }
+
+    /* Strategy color dots */
+    .dot {
+      display: inline-block;
+      inline-size: 10px;
+      block-size: 10px;
+      border-radius: 50%;
+      margin-inline-end: 0.45rem;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .strat-fz   { background: #2563eb; }
+    .strat-re   { background: #10b981; }
+    .strat-dual { background: #f59e0b; }
+    .strat-kbar { background: #8b5cf6; }
+    .strat-st   { background: #ec4899; }
+
+    /* Rule cards (Section 1) */
+    .rule-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr));
+      gap: 1.25rem;
+      margin-block-end: 2rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.4rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-block-end: 0.85rem;
+      padding-block-end: 0.7rem;
+      border-block-end: 1px solid var(--border);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .rule-block {
+      margin-block: 0.75rem;
+    }
+
+    .rule-label {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      margin-block-end: 0.35rem;
+    }
+    .lbl-buy  { background: var(--win-net-bg); color: var(--win-net-fg); }
+    .lbl-sell { background: var(--win-pf-bg);  color: var(--win-pf-fg);  }
+    .lbl-sl   { background: var(--win-ml-bg);  color: var(--win-ml-fg);  }
+
+    .card ul, .card ol {
+      margin: 0.25rem 0 0;
+      padding-inline-start: 1.25rem;
+      font-size: 0.94rem;
+    }
+    .card li { margin-block: 0.25rem; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      padding: 0.1rem 0.35rem;
+      border-radius: 5px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    /* Tables (Modern Web Guidance: responsive-table) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(76vh, 920px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      container-type: inline-size;
+      margin-block-end: 1.5rem;
+    }
+
+    .table-wrapper.compact {
+      max-block-size: none;
+    }
+
+    table {
+      inline-size: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.9rem;
+    }
+
+    caption {
+      caption-side: top;
+      text-align: start;
+      padding: 0.85rem 1rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--surface-alt);
+      border-block-end: 1px solid var(--border);
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 3;
+    }
+
+    thead th {
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 700;
+      text-align: start;
+      padding: 0.7rem 0.75rem;
+      border-block-end: 2px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    thead th.num { text-align: end; }
+
+    tbody th, tbody td {
+      padding: 0.55rem 0.75rem;
+      border-block-end: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody th.sym-cell {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 2;
+      background: var(--surface);
+      text-align: start;
+      min-inline-size: 155px;
+      border-inline-end: 1px solid var(--border);
+    }
+
+    tr.sym-group-odd td,
+    tr.sym-group-odd th.sym-cell {
+      background: var(--sym-odd);
+    }
+
+    tr.sym-first th, tr.sym-first td {
+      border-block-start: 2px solid var(--border-strong);
+    }
+
+    tr.row-champion td.strat-name {
+      font-weight: 700;
+    }
+
+    .sym-code {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--accent);
+    }
+    .sym-sub {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    td.strat-name, th.strat-name {
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    td.num {
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .pct-muted { font-size: 0.84em; opacity: 0.88; }
+
+    /* Winner cells */
+    td.win-net { background: var(--win-net-bg) !important; color: var(--win-net-fg); font-weight: 800; }
+    td.win-pf  { background: var(--win-pf-bg)  !important; color: var(--win-pf-fg);  font-weight: 800; }
+    td.win-ndd { background: var(--win-ndd-bg) !important; color: var(--win-ndd-fg); font-weight: 800; }
+    td.win-ml  { background: var(--win-ml-bg)  !important; color: var(--win-ml-fg);  font-weight: 700; }
+    td.win-wr  { background: var(--win-wr-bg)  !important; color: var(--win-wr-fg);  font-weight: 700; }
+    td.val-neg { color: var(--neg-fg); font-weight: 700; }
+
+    .badge-icon { font-style: normal; }
+
+    .champ-pill {
+      display: inline-block;
+      margin-inline-start: 0.35rem;
+      padding: 0.08rem 0.42rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: var(--win-ndd-bg);
+      color: var(--win-ndd-fg);
+      vertical-align: middle;
+    }
+
+    /* Color Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-block-end: 1rem;
+      font-size: 0.85rem;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+    .lg-net { background: var(--win-net-bg); color: var(--win-net-fg); }
+    .lg-pf  { background: var(--win-pf-bg);  color: var(--win-pf-fg);  }
+    .lg-ndd { background: var(--win-ndd-bg); color: var(--win-ndd-fg); }
+    .lg-ml  { background: var(--win-ml-bg);  color: var(--win-ml-fg);  }
+    .lg-wr  { background: var(--win-wr-bg);  color: var(--win-wr-fg);  }
+
+    /* Profile cards (Section 3) */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+      gap: 1.25rem;
+      margin-block-end: 2rem;
+    }
+
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .profile-card h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .profile-role {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    .profile-meta {
+      font-size: 0.91rem;
+      margin: 0;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-block-start: auto;
+      padding-block-start: 0.5rem;
+    }
+    .sym-pill {
+      padding: 0.18rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    footer {
+      border-block-start: 1px solid var(--border);
+      padding-block: 1.5rem 2.5rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    @media print {
+      body { background: #fff; color: #000; font-size: 11px; }
+      .table-wrapper { max-block-size: none; overflow: visible; border: none; }
+      nav.toc, .skip-link { display: none; }
+      .card, .profile-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">跳至主要內容</a>
+
+  <header class="hero">
+    <div class="container">
+      <span class="hero-badge">TradingView Pine Script v5/v6｜日線 1D 跨資產實戰手冊</span>
+      <h1>現役 5 支正式策略完整簡介與 12 商品回測總表</h1>
+      <p class="hero-sub">
+        收錄目前 TradingView 與 GitHub 1:1 同步之 5 支主力策略（不含舊版 <code>20180818-豐足安樂-80</code>），完整呈現買進／賣出／停損條件拆解、日線 12 檔跨資產全歷史純點數 PK（含優勝色塊標示），以及特性與適用商品速查卡。
+      </p>
+      <nav class="toc" aria-label="章節導覽">
+        <a href="#sec-rules">一、5 支策略進出與停損條件詳解</a>
+        <a href="#sec-matrix">橫向速查對照表</a>
+        <a href="#sec-backtest">二、日線 5×12 商品整合比較總表</a>
+        <a href="#sec-profiles">三、特性與適用商品速查卡</a>
+        <a href="#sec-pairing">一眼配對速查表</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- ==================== SECTION 1 ==================== -->
+    <section id="sec-rules">
+      <h2>一、最新 5 支正式策略：買進、賣出與停損條件詳解</h2>
+      <div class="callout">
+        <strong>5 支策略共同規範（已全面統一）</strong>
+        <ul>
+          <li><strong>交易方向與口數</strong>：全數為純做多（<code>pyramiding = 0</code>）、固定 <code>1</code> 單位、手續費 <code>0%</code>、忽略保證金，純點數口徑（<code>1 點 = 1</code>）。</li>
+          <li><strong>地板動態保本 (<code>DynBE</code>)</strong>：進場當根鎖定 <code>entryAtr = ATR(20)</code>，持倉最高價達 <code>進場價 + max(進場價 × 5%, 3.5 × entryAtr)</code> 時，盤中停損單自動上移至 <strong><code>進場價 × 1.005</code>（<code>+0.5%</code>）</strong>。</li>
+          <li><strong>無成交量商品防呆</strong>：凡含成交量門檻之策略，套用於現貨金、銀、原油等無量商品時會自動略過量能濾網。</li>
+        </ul>
+      </div>
+
+      <div class="rule-grid">
+        <!-- 1. 豐足安樂-Daily -->
+        <article class="card">
+          <div class="card-header">
+            <h3 class="card-title"><span class="dot strat-fz" aria-hidden="true"></span>1. 20261202-豐足安樂-Daily</h3>
+            <span class="tag">Pine v6｜80日長波段突破</span>
+          </div>
+          <div class="rule-block">
+            <span class="rule-label lbl-buy">買進條件（空手時 5 項同時成立，次日開盤進場）</span>
+            <ol>
+              <li><strong>創 80 日收盤新高</strong>：<code>close &gt;= ta.highest(close, 80)</code>。</li>
+              <li><strong>KD 動能偏多</strong>：標準 <code>KD(9, 3)</code> 之 <code>K</code> 值近 2 日高點 <code>&gt; 65</code>。</li>
+              <li><strong>長期趨勢向上</strong>：<code>EMA(200) &gt;= EMA(200)[10]</code>。</li>
+              <li><strong>量能擴張</strong>：20 日均量近 6 日總和 ÷ 前 3 日總和 <code>&gt; 1.9</code>（無量略過）。</li>
+              <li><strong>雙地板防過熱乖離</strong>：<code>close - MA55 &lt;= max(MA55 × 10%, 5.5 × ATR(20))</code>。</li>
+            </ol>
+          </div>
+          <div class="rule-block">
+            <span class="rule-label lbl-sell">賣出條件（收盤確認，次日開盤平倉，任一成立）</span>
+            <ul>
+              <li><strong>棘輪移動停利 (<code>Sell1</code>)</strong>：收盤價 <code>&lt;= 持倉最高價 × 0.88</code>（回檔 <strong>12%</strong>）。</li>
+              <li><strong>結構破底出場 (<code>Sell3</code>)</strong>：收盤價 <code>&lt;= 前 30 日最低點 × 0.97</code>。</li>
+            </ul>
+          </div>
+          <div class="rule-block">
+            <span class="rule-label lbl-sl">停損條件（盤中即時掛單 strategy.exit）</span>
+            <ul>
+              <li><strong>初期硬停損 (<code>HardSL</code>)</strong>：<code>進場價 × 0.94</code>（<strong>-6%</strong>）。</li>
+              <li><strong>地板動態保本 (<code>HardBE</code>)</strong>：觸發 <code>DynBE</code> 後自動移至 <strong>+0.5%</strong>。</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 2. 強勢動能ReEntry -->
+        <article class="card">
+          <div class="card-header">
+            <h3 class="card-title"><span class="dot strat-re" aria-hidden="true"></span>2. 20261203-強勢動能ReEntry (v4)</h3>
+            <span class="tag">Pine v6｜20日動能＋二次上車</span>
+          </div>
+          <div class="rule-block">
+            <span class="rule-label lbl-buy">買進條件（首次進場 / 冷卻期 Re-entry）</span>
+            <ul>
+              <li><strong>首次進場</strong>：<code>close &gt; SMA(50) &gt; SMA(200)</code> ＋ 60 日漲幅 <code>+1%～+120%</code> ＋ 20 日漲幅 <code>-10%～+25%</code>（須為剛轉強新訊號）＋ 突破前 20 日高點 <code>+0.2%</code> ＋ 陽 K（<code>close &gt; open</code>）＋ <code>volume &gt; SMA20 × 0.8</code>。</li>
+              <li><strong>二次上車 (<code>Re-entry</code>)</strong>：同趨勢週期出場後冷卻滿 <strong>5 bars</strong>、次數 <code>&lt; 2</code>，均線仍多頭且 60 日 <code>&gt;= +1%</code>、20 日 <code>&gt;= -10%</code>（放寬上限），再度突破前 20 日高點 <code>+0.2%</code> 與陽 K／量能確認。</li>
+            </ul>
+          </div>
+          <div class="rule-block">
+            <span class="rule-label lbl-sell">賣出與停損條件（整合於單一盤中掛單 strategy.exit）</span>
+            <ul>
+              <li><strong>初期硬停損</strong>：<code>max(ta.lowest(low, 20) - 0.5×ATR(14), 進場價 × 0.94)</code>，首次與 Re-entry 統一封頂 <strong>-6%</strong>，並對齊真實成交價。</li>
+              <li><strong>地板動態保本</strong>：觸發 <code>DynBE</code> 後停損線至少拉升至 <strong>+0.5%</strong>。</li>
+              <li><strong>結構棘輪停利</strong>：每日以 <code>ta.lowest(low, 20) - 0.5×ATR(14)</code> 只升不降上移，盤中觸價即刻出場。</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 3. 豐足×ST低波動 -->
+        <article class="card">
+          <div class="card-header">
+            <h3 class="card-title"><span class="dot strat-dual" aria-hidden="true"></span>3. 20261203-豐足安樂-×-SuperTrend--低波動</h3>
+            <span class="tag">Pine v6｜突破 × 回檔雙引擎</span>
+          </div>
+          <div class="rule-block">
+            <span class="rule-label lbl-buy">買進條件（共用大濾網 ＋ 引擎 A 或 B 任一觸發）</span>
+            <ul>
+              <li><strong>共用大濾網</strong>：<code>EMA(200) &gt;= EMA(200)[10]</code> ＋ 雙地板防過熱 <code>close - MA55 &lt;= max(10%, 5.5×ATR20)</code>。</li>
+              <li><strong>引擎 A（80 日突破）</strong>：創 80 日收盤新高 ＋ <code>KD(9,3)</code> 近 2 日高點 <code>&gt; 65</code> ＋ 量能比 <code>&gt; 1.9</code>。</li>
+              <li><strong>引擎 B（多頭回檔承接）</strong>：<code>close &gt; EMA(200)</code> ＋ <code>SuperTrend(4,3)</code> 多頭 ＋ 出現 <code>ta.pivotlow(low, 4, 4)</code> 止穩低點。</li>
+            </ul>
+          </div>
+          <div class="rule-block">
+            <span class="rule-label lbl-sell">賣出條件（收盤確認，次日開盤平倉）</span>
+            <ul>
+              <li><strong>棘輪移動停利</strong>：收盤價 <code>&lt;= 持倉最高價 × 0.88</code>（回檔 <strong>12%</strong>）。</li>
+              <li><strong>結構破底出場</strong>：收盤價 <code>&lt;= 前 30 日最低點 × 0.97</code>。</li>
+            </ul>
+          </div>
+          <div class="rule-block">
+            <span class="rule-label lbl-sl">停損條件（盤中即時掛單 strategy.exit）</span>
+            <ul>
+              <li><strong>初期硬停損</strong>：<strong>-6%</strong>（<code>進場價 × 0.94</code>）；觸發 <code>DynBE</code> 後移至 <strong>+0.5%</strong>。</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 4. 純K棒-EMA200 -->
+        <article class="card">
+          <div class="card-header">
+            <h3 class="card-title"><span class="dot strat-kbar" aria-hidden="true"></span>4. 純K棒-EMA200 (DynBE)</h3>
+            <span class="tag">Pine v5｜三段底底高短突破</span>
+          </div>
+          <div class="rule-block">
+            <span class="rule-label lbl-buy">買進條件（以前一根 bar[1] 判斷，6 項同時成立）</span>
+            <ol>
+              <li><strong>收陽 K</strong>：<code>close[1] &gt; open[1]</code>。</li>
+              <li><strong>短線突破</strong>：<code>close[1] &gt; ta.highest(high[2], 5) × 1.002</code>。</li>
+              <li><strong>三段底底高</strong>：近 15 根切為 3 段各 5 根，最低點遞增（<code>段3 &lt; 段2 &lt; 段1</code>）。</li>
+              <li><strong>長期多頭</strong>：<code>close[1] &gt; EMA(200)[1]</code>。</li>
+              <li><strong>量能遞增</strong>：<code>vol[1] &gt; SMA(vol,10)[1] × 0.9</code> 且 <code>vol[1] &gt; vol[2]</code>（無量略過）。</li>
+              <li><strong>冷卻期結束</strong>：若前筆為初期停損出場，須冷卻滿 <strong>10 bars</strong>。</li>
+            </ol>
+          </div>
+          <div class="rule-block">
+            <span class="rule-label lbl-sell">賣出條件（收盤確認，次日開盤平倉）</span>
+            <ul>
+              <li><strong>高點回撤停利</strong>：浮盈達 <strong>+10%</strong> 後啟動，收盤價 <code>&lt;= 持倉最高收盤 × 0.92</code>（回撤 <strong>8%</strong>）。</li>
+              <li><strong>結構性出場</strong>：收盤價 <code>&lt; 前 10 日最低點 × 0.97</code>。</li>
+            </ul>
+          </div>
+          <div class="rule-block">
+            <span class="rule-label lbl-sl">停損條件（盤中即時掛單 strategy.exit）</span>
+            <ul>
+              <li><strong>初期硬停損</strong>：<strong>-8%</strong>（觸發後強制冷卻 10 bars）；觸發 <code>DynBE</code> 後移至 <strong>+0.5%</strong>。</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 5. SuperTrendPivot+EMA200 -->
+        <article class="card">
+          <div class="card-header">
+            <h3 class="card-title"><span class="dot strat-st" aria-hidden="true"></span>5. 20261203-SuperTrendPivot+EMA200</h3>
+            <span class="tag">Pine v5｜唯一純回檔低接型</span>
+          </div>
+          <div class="rule-block">
+            <span class="rule-label lbl-buy">買進條件（多頭架構下逢拉回止穩低接，4 項同時成立）</span>
+            <ol>
+              <li><strong>SuperTrend 多頭</strong>：標準 <code>SuperTrend(4, 3)</code> 處於多頭（<code>trend == 1</code>）。</li>
+              <li><strong>拉回止穩轉折</strong>：確認出現 <code>ta.pivotlow(low, 4, 4)</code> 局部低點。</li>
+              <li><strong>長期多頭濾網</strong>：<code>close &gt; EMA(200)</code>（濾除空頭反彈假多頭）。</li>
+              <li><strong>雙地板防過熱乖離</strong>：<code>close - MA55 &lt;= max(MA55 × 10%, 5.5 × ATR(20))</code>。</li>
+            </ol>
+          </div>
+          <div class="rule-block">
+            <span class="rule-label lbl-sell">賣出條件（收盤確認，次日開盤平倉）</span>
+            <ul>
+              <li><strong>SuperTrend 轉空轉折 (<code>PivotExit</code>)</strong>：<code>SuperTrend(4, 3)</code> 翻空且出現 <code>ta.pivothigh(high, 4, 4)</code>。</li>
+              <li><strong>棘輪移動停利 (<code>Trail12%</code>)</strong>：收盤價 <code>&lt;= 持倉最高價 × 0.88</code>（回檔 <strong>12%</strong>，可開關）。</li>
+            </ul>
+          </div>
+          <div class="rule-block">
+            <span class="rule-label lbl-sl">停損條件（盤中即時掛單 strategy.exit）</span>
+            <ul>
+              <li><strong>初期硬停損</strong>：<strong>-8%</strong>（<code>進場價 × 0.92</code>）；觸發 <code>DynBE</code> 後移至 <strong>+0.5%</strong>。</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <!-- 橫向速查對照表 -->
+      <h3 id="sec-matrix">5 支策略橫向速查對照表</h3>
+      <div class="table-wrapper compact" tabindex="0" role="region" aria-labelledby="cap-matrix">
+        <table>
+          <caption id="cap-matrix">5 支正式策略進場、防追高、停損、保本與移動停利橫向對照</caption>
+          <thead>
+            <tr>
+              <th scope="col">策略名稱</th>
+              <th scope="col">買進核心</th>
+              <th scope="col">防追高過熱濾網</th>
+              <th scope="col">初期停損（盤中）</th>
+              <th scope="col">保本機制</th>
+              <th scope="col">賣出／移動停利</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" class="strat-name"><span class="dot strat-fz" aria-hidden="true"></span>20261202-豐足安樂-Daily</th>
+              <td>80日新高 + KD&gt;65 + EMA200翻揚 + 量能</td>
+              <td>55MA ≤ max(10%, 5.5×ATR20)</td>
+              <td class="num"><strong>-6%</strong></td>
+              <td>DynBE (+0.5%)</td>
+              <td>最高點 -12%（收盤）／破前 30 日低 -3%</td>
+            </tr>
+            <tr>
+              <th scope="row" class="strat-name"><span class="dot strat-re" aria-hidden="true"></span>20261203-強勢動能ReEntry</th>
+              <td>20日突破 + SMA50&gt;200 + 陽K + 量能 + <strong>Re-entry</strong></td>
+              <td>60日 ≤120%、20日 ≤25%</td>
+              <td class="num"><strong>max(20日低-0.5ATR, -6%)</strong></td>
+              <td>DynBE (+0.5%)</td>
+              <td>20日低 - 0.5×ATR14 棘輪（<strong>盤中觸價</strong>）</td>
+            </tr>
+            <tr>
+              <th scope="row" class="strat-name"><span class="dot strat-dual" aria-hidden="true"></span>20261203-豐足安樂-×-ST--低波動</th>
+              <td><strong>80日突破</strong> OR <strong>ST(4,3)多頭 + PivotLow(4,4)</strong></td>
+              <td>55MA ≤ max(10%, 5.5×ATR20)</td>
+              <td class="num"><strong>-6%</strong></td>
+              <td>DynBE (+0.5%)</td>
+              <td>最高點 -12%（收盤）／破前 30 日低 -3%</td>
+            </tr>
+            <tr>
+              <th scope="row" class="strat-name"><span class="dot strat-kbar" aria-hidden="true"></span>純K棒-EMA200 (DynBE)</th>
+              <td>5日突破 + 三段底底高 + 陽K + EMA200 + 增量</td>
+              <td>無（停損後冷卻 10 日）</td>
+              <td class="num"><strong>-8%</strong></td>
+              <td>DynBE (+0.5%)</td>
+              <td>漲 +10% 後最高收盤 -8%／破前 10 日低 -3%</td>
+            </tr>
+            <tr>
+              <th scope="row" class="strat-name"><span class="dot strat-st" aria-hidden="true"></span>20261203-SuperTrendPivot+EMA200</th>
+              <td><strong>多頭低接</strong>：ST(4,3)多頭 + PivotLow(4,4) + EMA200</td>
+              <td>55MA ≤ max(10%, 5.5×ATR20)</td>
+              <td class="num"><strong>-8%</strong></td>
+              <td>DynBE (+0.5%)</td>
+              <td>最高點 -12%（收盤）／ST翻空 PivotHigh(4,4)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2 ==================== -->
+    <section id="sec-backtest">
+      <h2>二、日線：5 支策略 × 12 檔商品整合比較總表（全歷史，純點數 1 點 = 1）</h2>
+      <p class="section-note">
+        <strong>統計口徑</strong>：日線 <code>1D</code> 最長歷史、固定 1 單位、手續費 <code>0%</code>、忽略保證金、不轉匯；所有點數已除以各商品合約乘數（<code>NQ1! ÷20</code>、<code>HSI1! ÷50</code>、<code>FX:COPPER ÷100</code>、<code>TAIFEX:TXF1! ÷200</code>，其餘 <code>÷1</code>）。<br>
+        <strong>名詞說明</strong>：<strong>獲利因子 (PF)</strong> = 總毛利 ÷ 總毛損（&gt; 2 屬優質）；<strong>收益回撤比 (Net/MaxDD)</strong> = 總淨利 ÷ 最大回撤（越高代表資金曲線越平滑）。
+      </p>
+
+      <div class="legend" aria-label="優勝色塊圖例">
+        <span class="legend-item lg-net">🏆 該商品最高總損益</span>
+        <span class="legend-item lg-pf">★ 該商品最高獲利因子 (PF)</span>
+        <span class="legend-item lg-ndd">👑 該商品最高收益回撤比 (Net/MaxDD)</span>
+        <span class="legend-item lg-ml">🛡️ 該商品最低單筆最大虧損 %</span>
+        <span class="legend-item lg-wr">藍底＝該商品最高勝率</span>
+      </div>
+
+      <!-- 5 檔彙總表 -->
+      <div class="table-wrapper compact" tabindex="0" role="region" aria-labelledby="cap-summary">
+        <table>
+          <caption id="cap-summary">全歷史 12 檔跨資產彙總總覽（平均 / 中位數）</caption>
+          <thead>
+            <tr>
+              <th scope="col">策略名稱</th>
+              <th scope="col" class="num">獲利商品</th>
+              <th scope="col" class="num">總交易次數</th>
+              <th scope="col" class="num">平均勝率</th>
+              <th scope="col" class="num">獲利因子 (PF)<br>平均 / 中位數</th>
+              <th scope="col" class="num">收益回撤比 (Net/MaxDD)<br>平均 / 中位數</th>
+              <th scope="col" class="num">單筆最大虧損 %<br>平均 / 中位數</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row" class="strat-name"><span class="dot strat-fz" aria-hidden="true"></span>20261202-豐足安樂-Daily</th><td class="num">11/12</td><td class="num">490</td><td class="num">56.9%</td><td class="num win-pf">3.58 / 3.98</td><td class="num win-ndd">5.87 / 5.45</td><td class="num">8.31% / 6.88%</td></tr>
+<tr><th scope="row" class="strat-name"><span class="dot strat-re" aria-hidden="true"></span>20261203-強勢動能ReEntry</th><td class="num win-net">12/12</td><td class="num">586</td><td class="num">52.4%</td><td class="num">2.92 / 3.27</td><td class="num">4.23 / 4.03</td><td class="num win-ml">7.67% / 6.07%</td></tr>
+<tr><th scope="row" class="strat-name"><span class="dot strat-dual" aria-hidden="true"></span>20261203-豐足安樂-×-SuperTrend--低波動</th><td class="num win-net">12/12</td><td class="num">671</td><td class="num">50.4%</td><td class="num">2.89 / 2.84</td><td class="num">5.32 / 3.82</td><td class="num">8.36% / 8.04%</td></tr>
+<tr><th scope="row" class="strat-name"><span class="dot strat-kbar" aria-hidden="true"></span>純K棒-EMA200 (DynBE)</th><td class="num win-net">12/12</td><td class="num">564</td><td class="num win-wr">61.2%</td><td class="num">2.39 / 2.27</td><td class="num">3.36 / 3.53</td><td class="num">9.27% / 8.50%</td></tr>
+<tr><th scope="row" class="strat-name"><span class="dot strat-st" aria-hidden="true"></span>20261203-SuperTrendPivot+EMA200</th><td class="num win-net">12/12</td><td class="num">1,109</td><td class="num">48.2%</td><td class="num">2.05 / 1.52</td><td class="num">3.16 / 2.02</td><td class="num">10.16% / 9.20%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 60 列詳細表 -->
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-detail">
+        <table>
+          <caption id="cap-detail">日線 1D：5 支策略 × 12 檔商品全歷史詳細對照（可捲動瀏覽，表頭與商品欄自動鎖定）</caption>
+          <thead>
+            <tr>
+              <th scope="col">商品</th>
+              <th scope="col">策略名稱</th>
+              <th scope="col" class="num">次數</th>
+              <th scope="col" class="num">勝率</th>
+              <th scope="col" class="num">總損益 (點)</th>
+              <th scope="col" class="num">獲利因子 (PF)</th>
+              <th scope="col" class="num">最大回撤 (點)</th>
+              <th scope="col" class="num">收益回撤比<br>(Net/MaxDD)</th>
+              <th scope="col" class="num">單筆最大虧損<br>(點 / %)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="sym-group-even sym-first row-champion"><th scope="row" class="sym-cell"><span class="sym-code">BITSTAMP:BTCUSD</span><span class="sym-sub">加密貨幣｜比特幣</span></th><td class="strat-name"><span class="dot strat-fz" aria-hidden="true"></span>20261202-豐足安樂-Daily <span class="champ-pill">多冠</span></td><td class="num">41</td><td class="num win-wr">60.98%</td><td class="num win-net"><span class="badge-icon" aria-label="最高損益">🏆</span> +83,579.00</td><td class="num win-pf"><span class="badge-icon" aria-label="最高PF">★</span> 5.96</td><td class="num">7,412.00</td><td class="num win-ndd"><span class="badge-icon" aria-label="最高收益回撤比">👑</span> 11.28</td><td class="num">-7,412.00 <span class="pct-muted">(-16.67%)</span></td></tr>
+<tr class="sym-group-even"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">BITSTAMP:BTCUSD</span></th><td class="strat-name"><span class="dot strat-re" aria-hidden="true"></span>20261203-強勢動能ReEntry</td><td class="num">37</td><td class="num">56.76%</td><td class="num">+77,933.00</td><td class="num">3.54</td><td class="num">24,597.00</td><td class="num">3.17</td><td class="num win-ml"><span class="badge-icon" aria-label="最低單筆虧損">🛡️</span> -7,402.00 <span class="pct-muted">(-8.33%)</span></td></tr>
+<tr class="sym-group-even"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">BITSTAMP:BTCUSD</span></th><td class="strat-name"><span class="dot strat-dual" aria-hidden="true"></span>20261203-豐足安樂-×-SuperTrend--低波動</td><td class="num">75</td><td class="num">38.67%</td><td class="num">+54,586.00</td><td class="num">1.75</td><td class="num">30,152.00</td><td class="num">1.81</td><td class="num">-7,412.00 <span class="pct-muted">(-14.29%)</span></td></tr>
+<tr class="sym-group-even"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">BITSTAMP:BTCUSD</span></th><td class="strat-name"><span class="dot strat-kbar" aria-hidden="true"></span>純K棒-EMA200 (DynBE)</td><td class="num">56</td><td class="num">58.93%</td><td class="num">+60,961.00</td><td class="num">2.23</td><td class="num">16,303.00</td><td class="num">3.74</td><td class="num">-9,422.00 <span class="pct-muted">(-8.53%)</span></td></tr>
+<tr class="sym-group-even sym-last"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">BITSTAMP:BTCUSD</span></th><td class="strat-name"><span class="dot strat-st" aria-hidden="true"></span>20261203-SuperTrendPivot+EMA200</td><td class="num">62</td><td class="num">35.48%</td><td class="num">+33,237.00</td><td class="num">1.54</td><td class="num">22,547.00</td><td class="num">1.47</td><td class="num">-8,330.00 <span class="pct-muted">(-15.38%)</span></td></tr>
+<tr class="sym-group-odd sym-first"><th scope="row" class="sym-cell"><span class="sym-code">TVC:UKOIL</span><span class="sym-sub">能源｜布蘭特原油</span></th><td class="strat-name"><span class="dot strat-fz" aria-hidden="true"></span>20261202-豐足安樂-Daily</td><td class="num">66</td><td class="num">57.58%</td><td class="num">+80.84</td><td class="num">1.73</td><td class="num">35.13</td><td class="num">2.30</td><td class="num">-15.25 <span class="pct-muted">(-13.83%)</span></td></tr>
+<tr class="sym-group-odd"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">TVC:UKOIL</span></th><td class="strat-name"><span class="dot strat-re" aria-hidden="true"></span>20261203-強勢動能ReEntry</td><td class="num">69</td><td class="num">46.38%</td><td class="num">+38.04</td><td class="num">1.33</td><td class="num">39.41</td><td class="num">0.97</td><td class="num">-12.02 <span class="pct-muted">(-17.48%)</span></td></tr>
+<tr class="sym-group-odd"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">TVC:UKOIL</span></th><td class="strat-name"><span class="dot strat-dual" aria-hidden="true"></span>20261203-豐足安樂-×-SuperTrend--低波動</td><td class="num">84</td><td class="num">53.57%</td><td class="num">+89.23</td><td class="num">1.59</td><td class="num">39.34</td><td class="num">2.27</td><td class="num win-ml"><span class="badge-icon" aria-label="最低單筆虧損">🛡️</span> -8.63 <span class="pct-muted">(-9.49%)</span></td></tr>
+<tr class="sym-group-odd"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">TVC:UKOIL</span></th><td class="strat-name"><span class="dot strat-kbar" aria-hidden="true"></span>純K棒-EMA200 (DynBE)</td><td class="num">89</td><td class="num">52.81%</td><td class="num">+84.83</td><td class="num">1.49</td><td class="num">35.65</td><td class="num">2.38</td><td class="num">-9.53 <span class="pct-muted">(-11.75%)</span></td></tr>
+<tr class="sym-group-odd sym-last row-champion"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">TVC:UKOIL</span></th><td class="strat-name"><span class="dot strat-st" aria-hidden="true"></span>20261203-SuperTrendPivot+EMA200 <span class="champ-pill">多冠</span></td><td class="num">81</td><td class="num win-wr">59.26%</td><td class="num win-net"><span class="badge-icon" aria-label="最高損益">🏆</span> +128.28</td><td class="num win-pf"><span class="badge-icon" aria-label="最高PF">★</span> 1.95</td><td class="num">22.99</td><td class="num win-ndd"><span class="badge-icon" aria-label="最高收益回撤比">👑</span> 5.58</td><td class="num win-ml"><span class="badge-icon" aria-label="最低單筆虧損">🛡️</span> -9.45 <span class="pct-muted">(-9.49%)</span></td></tr>
+<tr class="sym-group-even sym-first"><th scope="row" class="sym-cell"><span class="sym-code">SPREADEX:NIKKEI</span><span class="sym-sub">日股｜日經 225</span></th><td class="strat-name"><span class="dot strat-fz" aria-hidden="true"></span>20261202-豐足安樂-Daily</td><td class="num">11</td><td class="num">63.64%</td><td class="num">+24,960.00</td><td class="num">4.48</td><td class="num">3,822.00</td><td class="num win-ndd"><span class="badge-icon" aria-label="最高收益回撤比">👑</span> 6.53</td><td class="num">-2,423.00 <span class="pct-muted">(-6.00%)</span></td></tr>
+<tr class="sym-group-even"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">SPREADEX:NIKKEI</span></th><td class="strat-name"><span class="dot strat-re" aria-hidden="true"></span>20261203-強勢動能ReEntry</td><td class="num">15</td><td class="num">46.67%</td><td class="num">+25,915.00</td><td class="num win-pf"><span class="badge-icon" aria-label="最高PF">★</span> 4.78</td><td class="num">4,973.00</td><td class="num">5.21</td><td class="num win-ml"><span class="badge-icon" aria-label="最低單筆虧損">🛡️</span> -1,396.00 <span class="pct-muted">(-5.89%)</span></td></tr>
+<tr class="sym-group-even"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">SPREADEX:NIKKEI</span></th><td class="strat-name"><span class="dot strat-dual" aria-hidden="true"></span>20261203-豐足安樂-×-SuperTrend--低波動</td><td class="num">13</td><td class="num">53.85%</td><td class="num">+22,780.00</td><td class="num">2.82</td><td class="num">4,564.00</td><td class="num">4.99</td><td class="num">-4,202.00 <span class="pct-muted">(-6.00%)</span></td></tr>
+<tr class="sym-group-even"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">SPREADEX:NIKKEI</span></th><td class="strat-name"><span class="dot strat-kbar" aria-hidden="true"></span>純K棒-EMA200 (DynBE)</td><td class="num">13</td><td class="num win-wr">69.23%</td><td class="num win-net"><span class="badge-icon" aria-label="最高損益">🏆</span> +29,828.00</td><td class="num">4.61</td><td class="num">5,557.00</td><td class="num">5.37</td><td class="num">-2,992.00 <span class="pct-muted">(-8.00%)</span></td></tr>
+<tr class="sym-group-even sym-last"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">SPREADEX:NIKKEI</span></th><td class="strat-name"><span class="dot strat-st" aria-hidden="true"></span>20261203-SuperTrendPivot+EMA200</td><td class="num">24</td><td class="num">41.67%</td><td class="num">+2,533.00</td><td class="num">1.10</td><td class="num">11,046.00</td><td class="num">0.23</td><td class="num">-5,602.00 <span class="pct-muted">(-8.00%)</span></td></tr>
+<tr class="sym-group-odd sym-first row-champion"><th scope="row" class="sym-cell"><span class="sym-code">TVC:GOLD</span><span class="sym-sub">貴金屬｜黃金現貨</span></th><td class="strat-name"><span class="dot strat-fz" aria-hidden="true"></span>20261202-豐足安樂-Daily <span class="champ-pill">多冠</span></td><td class="num">63</td><td class="num">60.32%</td><td class="num win-net"><span class="badge-icon" aria-label="最高損益">🏆</span> +3,576.10</td><td class="num win-pf"><span class="badge-icon" aria-label="最高PF">★</span> 4.30</td><td class="num">390.48</td><td class="num win-ndd"><span class="badge-icon" aria-label="最高收益回撤比">👑</span> 9.16</td><td class="num">-119.33 <span class="pct-muted">(-8.91%)</span></td></tr>
+<tr class="sym-group-odd"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">TVC:GOLD</span></th><td class="strat-name"><span class="dot strat-re" aria-hidden="true"></span>20261203-強勢動能ReEntry</td><td class="num">75</td><td class="num">57.33%</td><td class="num">+2,803.50</td><td class="num">3.21</td><td class="num">391.36</td><td class="num">7.16</td><td class="num win-ml"><span class="badge-icon" aria-label="最低單筆虧損">🛡️</span> -116.52 <span class="pct-muted">(-6.00%)</span></td></tr>
+<tr class="sym-group-odd"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">TVC:GOLD</span></th><td class="strat-name"><span class="dot strat-dual" aria-hidden="true"></span>20261203-豐足安樂-×-SuperTrend--低波動</td><td class="num">72</td><td class="num">54.17%</td><td class="num">+3,345.69</td><td class="num">2.87</td><td class="num">517.81</td><td class="num">6.46</td><td class="num">-271.25 <span class="pct-muted">(-8.91%)</span></td></tr>
+<tr class="sym-group-odd"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">TVC:GOLD</span></th><td class="strat-name"><span class="dot strat-kbar" aria-hidden="true"></span>純K棒-EMA200 (DynBE)</td><td class="num">73</td><td class="num win-wr">63.01%</td><td class="num">+2,974.20</td><td class="num">2.31</td><td class="num">773.11</td><td class="num">3.85</td><td class="num">-411.44 <span class="pct-muted">(-8.38%)</span></td></tr>
+<tr class="sym-group-odd sym-last"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">TVC:GOLD</span></th><td class="strat-name"><span class="dot strat-st" aria-hidden="true"></span>20261203-SuperTrendPivot+EMA200</td><td class="num">138</td><td class="num">48.55%</td><td class="num">+2,146.17</td><td class="num">2.05</td><td class="num">531.53</td><td class="num">4.04</td><td class="num">-244.94 <span class="pct-muted">(-8.91%)</span></td></tr>
+<tr class="sym-group-even sym-first"><th scope="row" class="sym-cell"><span class="sym-code">TVC:SILVER</span><span class="sym-sub">貴金屬｜白銀現貨</span></th><td class="strat-name"><span class="dot strat-fz" aria-hidden="true"></span>20261202-豐足安樂-Daily</td><td class="num">71</td><td class="num">38.03%</td><td class="num win-net"><span class="badge-icon" aria-label="最高損益">🏆</span> +46.31</td><td class="num">2.31</td><td class="num">14.09</td><td class="num">3.29</td><td class="num">-2.34 <span class="pct-muted">(-8.06%)</span></td></tr>
+<tr class="sym-group-even row-champion"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">TVC:SILVER</span></th><td class="strat-name"><span class="dot strat-re" aria-hidden="true"></span>20261203-強勢動能ReEntry <span class="champ-pill">多冠</span></td><td class="num">52</td><td class="num win-wr">55.77%</td><td class="num">+43.15</td><td class="num win-pf"><span class="badge-icon" aria-label="最高PF">★</span> 2.74</td><td class="num">8.85</td><td class="num win-ndd"><span class="badge-icon" aria-label="最高收益回撤比">👑</span> 4.88</td><td class="num win-ml"><span class="badge-icon" aria-label="最低單筆虧損">🛡️</span> -5.17 <span class="pct-muted">(-6.14%)</span></td></tr>
+<tr class="sym-group-even"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">TVC:SILVER</span></th><td class="strat-name"><span class="dot strat-dual" aria-hidden="true"></span>20261203-豐足安樂-×-SuperTrend--低波動</td><td class="num">119</td><td class="num">35.29%</td><td class="num">+25.37</td><td class="num">1.37</td><td class="num">28.46</td><td class="num">0.89</td><td class="num">-4.12 <span class="pct-muted">(-10.76%)</span></td></tr>
+<tr class="sym-group-even"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">TVC:SILVER</span></th><td class="strat-name"><span class="dot strat-kbar" aria-hidden="true"></span>純K棒-EMA200 (DynBE)</td><td class="num">87</td><td class="num">55.17%</td><td class="num">+15.66</td><td class="num">1.22</td><td class="num">26.35</td><td class="num">0.59</td><td class="num">-7.02 <span class="pct-muted">(-11.81%)</span></td></tr>
+<tr class="sym-group-even sym-last"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">TVC:SILVER</span></th><td class="strat-name"><span class="dot strat-st" aria-hidden="true"></span>20261203-SuperTrendPivot+EMA200</td><td class="num">155</td><td class="num">41.94%</td><td class="num">+15.25</td><td class="num">1.22</td><td class="num">28.55</td><td class="num">0.53</td><td class="num">-5.49 <span class="pct-muted">(-10.00%)</span></td></tr>
+<tr class="sym-group-odd sym-first"><th scope="row" class="sym-cell"><span class="sym-code">FX:COPPER</span><span class="sym-sub">工業金屬｜銅 (÷100)</span></th><td class="strat-name"><span class="dot strat-fz" aria-hidden="true"></span>20261202-豐足安樂-Daily</td><td class="num">19</td><td class="num">36.84%</td><td class="num val-neg">-0.13</td><td class="num val-neg">0.96</td><td class="num">1.22</td><td class="num val-neg">-0.11</td><td class="num win-ml"><span class="badge-icon" aria-label="最低單筆虧損">🛡️</span> -0.41 <span class="pct-muted">(-6.00%)</span></td></tr>
+<tr class="sym-group-odd row-champion"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">FX:COPPER</span></th><td class="strat-name"><span class="dot strat-re" aria-hidden="true"></span>20261203-強勢動能ReEntry <span class="champ-pill">多冠</span></td><td class="num">16</td><td class="num win-wr">50.00%</td><td class="num win-net"><span class="badge-icon" aria-label="最高損益">🏆</span> +0.86</td><td class="num win-pf"><span class="badge-icon" aria-label="最高PF">★</span> 1.59</td><td class="num">1.13</td><td class="num win-ndd"><span class="badge-icon" aria-label="最高收益回撤比">👑</span> 0.76</td><td class="num win-ml"><span class="badge-icon" aria-label="最低單筆虧損">🛡️</span> -0.29 <span class="pct-muted">(-6.00%)</span></td></tr>
+<tr class="sym-group-odd"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">FX:COPPER</span></th><td class="strat-name"><span class="dot strat-dual" aria-hidden="true"></span>20261203-豐足安樂-×-SuperTrend--低波動</td><td class="num">23</td><td class="num">39.13%</td><td class="num">+0.35</td><td class="num">1.10</td><td class="num">1.21</td><td class="num">0.29</td><td class="num win-ml"><span class="badge-icon" aria-label="最低單筆虧損">🛡️</span> -0.40 <span class="pct-muted">(-6.00%)</span></td></tr>
+<tr class="sym-group-odd"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">FX:COPPER</span></th><td class="strat-name"><span class="dot strat-kbar" aria-hidden="true"></span>純K棒-EMA200 (DynBE)</td><td class="num">19</td><td class="num">42.11%</td><td class="num">+0.72</td><td class="num">1.21</td><td class="num">1.22</td><td class="num">0.59</td><td class="num">-0.55 <span class="pct-muted">(-8.00%)</span></td></tr>
+<tr class="sym-group-odd sym-last"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">FX:COPPER</span></th><td class="strat-name"><span class="dot strat-st" aria-hidden="true"></span>20261203-SuperTrendPivot+EMA200</td><td class="num">29</td><td class="num">41.38%</td><td class="num">+0.75</td><td class="num">1.23</td><td class="num">1.08</td><td class="num">0.70</td><td class="num">-0.47 <span class="pct-muted">(-8.00%)</span></td></tr>
+<tr class="sym-group-even sym-first"><th scope="row" class="sym-cell"><span class="sym-code">DJCFD:DJI</span><span class="sym-sub">美股｜道瓊工業指數</span></th><td class="strat-name"><span class="dot strat-fz" aria-hidden="true"></span>20261202-豐足安樂-Daily</td><td class="num">92</td><td class="num">53.26%</td><td class="num">+24,873.26</td><td class="num">3.51</td><td class="num">5,812.07</td><td class="num">4.28</td><td class="num">-2,052.79 <span class="pct-muted">(-8.50%)</span></td></tr>
+<tr class="sym-group-even"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">DJCFD:DJI</span></th><td class="strat-name"><span class="dot strat-re" aria-hidden="true"></span>20261203-強勢動能ReEntry</td><td class="num">103</td><td class="num">51.46%</td><td class="num">+12,237.36</td><td class="num">1.66</td><td class="num">6,265.94</td><td class="num">1.95</td><td class="num win-ml"><span class="badge-icon" aria-label="最低單筆虧損">🛡️</span> -1,920.98 <span class="pct-muted">(-6.00%)</span></td></tr>
+<tr class="sym-group-even row-champion"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">DJCFD:DJI</span></th><td class="strat-name"><span class="dot strat-dual" aria-hidden="true"></span>20261203-豐足安樂-×-SuperTrend--低波動 <span class="champ-pill">多冠</span></td><td class="num">112</td><td class="num">49.11%</td><td class="num win-net"><span class="badge-icon" aria-label="最高損益">🏆</span> +30,246.08</td><td class="num win-pf"><span class="badge-icon" aria-label="最高PF">★</span> 4.70</td><td class="num">4,189.26</td><td class="num win-ndd"><span class="badge-icon" aria-label="最高收益回撤比">👑</span> 7.22</td><td class="num">-2,041.78 <span class="pct-muted">(-8.50%)</span></td></tr>
+<tr class="sym-group-even"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">DJCFD:DJI</span></th><td class="strat-name"><span class="dot strat-kbar" aria-hidden="true"></span>純K棒-EMA200 (DynBE)</td><td class="num">54</td><td class="num win-wr">72.22%</td><td class="num">+22,998.31</td><td class="num">2.44</td><td class="num">6,923.56</td><td class="num">3.32</td><td class="num">-2,816.13 <span class="pct-muted">(-8.46%)</span></td></tr>
+<tr class="sym-group-even sym-last"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">DJCFD:DJI</span></th><td class="strat-name"><span class="dot strat-st" aria-hidden="true"></span>20261203-SuperTrendPivot+EMA200</td><td class="num">323</td><td class="num">48.30%</td><td class="num">+11,604.81</td><td class="num">1.42</td><td class="num">4,525.52</td><td class="num">2.56</td><td class="num">-2,284.50 <span class="pct-muted">(-11.26%)</span></td></tr>
+<tr class="sym-group-odd sym-first"><th scope="row" class="sym-cell"><span class="sym-code">CME_MINI:NQ1!</span><span class="sym-sub">美股｜那斯達克期貨 (÷20)</span></th><td class="strat-name"><span class="dot strat-fz" aria-hidden="true"></span>20261202-豐足安樂-Daily</td><td class="num">27</td><td class="num win-wr">70.37%</td><td class="num">+9,722.00</td><td class="num">4.38</td><td class="num">1,757.00</td><td class="num">5.53</td><td class="num win-ml"><span class="badge-icon" aria-label="最低單筆虧損">🛡️</span> -840.25 <span class="pct-muted">(-6.01%)</span></td></tr>
+<tr class="sym-group-odd"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">CME_MINI:NQ1!</span></th><td class="strat-name"><span class="dot strat-re" aria-hidden="true"></span>20261203-強勢動能ReEntry</td><td class="num">56</td><td class="num">55.36%</td><td class="num">+12,353.75</td><td class="num">3.95</td><td class="num">1,394.50</td><td class="num">8.86</td><td class="num win-ml"><span class="badge-icon" aria-label="最低單筆虧損">🛡️</span> -827.75 <span class="pct-muted">(-6.01%)</span></td></tr>
+<tr class="sym-group-odd row-champion"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">CME_MINI:NQ1!</span></th><td class="strat-name"><span class="dot strat-dual" aria-hidden="true"></span>20261203-豐足安樂-×-SuperTrend--低波動 <span class="champ-pill">多冠</span></td><td class="num">32</td><td class="num">62.50%</td><td class="num win-net"><span class="badge-icon" aria-label="最高損益">🏆</span> +14,467.00</td><td class="num win-pf"><span class="badge-icon" aria-label="最高PF">★</span> 6.28</td><td class="num">912.50</td><td class="num win-ndd"><span class="badge-icon" aria-label="最高收益回撤比">👑</span> 15.85</td><td class="num">-747.75 <span class="pct-muted">(-6.08%)</span></td></tr>
+<tr class="sym-group-odd"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">CME_MINI:NQ1!</span></th><td class="strat-name"><span class="dot strat-kbar" aria-hidden="true"></span>純K棒-EMA200 (DynBE)</td><td class="num">38</td><td class="num">63.16%</td><td class="num">+13,830.50</td><td class="num">3.11</td><td class="num">2,690.25</td><td class="num">5.14</td><td class="num">-1,208.25 <span class="pct-muted">(-8.01%)</span></td></tr>
+<tr class="sym-group-odd sym-last"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">CME_MINI:NQ1!</span></th><td class="strat-name"><span class="dot strat-st" aria-hidden="true"></span>20261203-SuperTrendPivot+EMA200</td><td class="num">57</td><td class="num">63.16%</td><td class="num">+14,086.75</td><td class="num">3.88</td><td class="num">2,219.00</td><td class="num">6.35</td><td class="num">-1,696.00 <span class="pct-muted">(-8.01%)</span></td></tr>
+<tr class="sym-group-even sym-first row-champion"><th scope="row" class="sym-cell"><span class="sym-code">HKEX:HSI1!</span><span class="sym-sub">港股｜恆生指數期貨 (÷50)</span></th><td class="strat-name"><span class="dot strat-fz" aria-hidden="true"></span>20261202-豐足安樂-Daily <span class="champ-pill">多冠</span></td><td class="num">44</td><td class="num win-wr">61.36%</td><td class="num win-net"><span class="badge-icon" aria-label="最高損益">🏆</span> +18,829.00</td><td class="num win-pf"><span class="badge-icon" aria-label="最高PF">★</span> 2.29</td><td class="num">3,511.00</td><td class="num win-ndd"><span class="badge-icon" aria-label="最高收益回撤比">👑</span> 5.36</td><td class="num win-ml"><span class="badge-icon" aria-label="最低單筆虧損">🛡️</span> -1,677.00 <span class="pct-muted">(-6.03%)</span></td></tr>
+<tr class="sym-group-even"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">HKEX:HSI1!</span></th><td class="strat-name"><span class="dot strat-re" aria-hidden="true"></span>20261203-強勢動能ReEntry</td><td class="num">65</td><td class="num">55.38%</td><td class="num">+17,684.00</td><td class="num">1.82</td><td class="num">8,062.00</td><td class="num">2.19</td><td class="num">-1,889.00 <span class="pct-muted">(-7.22%)</span></td></tr>
+<tr class="sym-group-even"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">HKEX:HSI1!</span></th><td class="strat-name"><span class="dot strat-dual" aria-hidden="true"></span>20261203-豐足安樂-×-SuperTrend--低波動</td><td class="num">59</td><td class="num">57.63%</td><td class="num">+11,705.00</td><td class="num">1.47</td><td class="num">10,333.00</td><td class="num">1.13</td><td class="num">-1,865.00 <span class="pct-muted">(-10.66%)</span></td></tr>
+<tr class="sym-group-even"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">HKEX:HSI1!</span></th><td class="strat-name"><span class="dot strat-kbar" aria-hidden="true"></span>純K棒-EMA200 (DynBE)</td><td class="num">66</td><td class="num">56.06%</td><td class="num">+11,627.00</td><td class="num">1.31</td><td class="num">10,463.00</td><td class="num">1.11</td><td class="num">-2,331.00 <span class="pct-muted">(-8.98%)</span></td></tr>
+<tr class="sym-group-even sym-last"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">HKEX:HSI1!</span></th><td class="strat-name"><span class="dot strat-st" aria-hidden="true"></span>20261203-SuperTrendPivot+EMA200</td><td class="num">86</td><td class="num">52.33%</td><td class="num">+3,688.00</td><td class="num">1.09</td><td class="num">15,867.00</td><td class="num">0.23</td><td class="num">-2,487.00 <span class="pct-muted">(-13.20%)</span></td></tr>
+<tr class="sym-group-odd sym-first"><th scope="row" class="sym-cell"><span class="sym-code">SSE:931087</span><span class="sym-sub">陸股｜中證相關指數</span></th><td class="strat-name"><span class="dot strat-fz" aria-hidden="true"></span>20261202-豐足安樂-Daily</td><td class="num">8</td><td class="num win-wr">62.50%</td><td class="num">+2,985.26</td><td class="num">4.22</td><td class="num">556.40</td><td class="num win-ndd"><span class="badge-icon" aria-label="最高收益回撤比">👑</span> 5.37</td><td class="num">-395.46 <span class="pct-muted">(-7.05%)</span></td></tr>
+<tr class="sym-group-odd"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">SSE:931087</span></th><td class="strat-name"><span class="dot strat-re" aria-hidden="true"></span>20261203-強勢動能ReEntry</td><td class="num">11</td><td class="num">54.55%</td><td class="num">+2,831.98</td><td class="num">3.72</td><td class="num">1,070.94</td><td class="num">2.64</td><td class="num">-313.69 <span class="pct-muted">(-6.14%)</span></td></tr>
+<tr class="sym-group-odd"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">SSE:931087</span></th><td class="strat-name"><span class="dot strat-dual" aria-hidden="true"></span>20261203-豐足安樂-×-SuperTrend--低波動</td><td class="num">12</td><td class="num">50.00%</td><td class="num win-net"><span class="badge-icon" aria-label="最高損益">🏆</span> +3,150.56</td><td class="num">3.24</td><td class="num">1,193.21</td><td class="num">2.64</td><td class="num win-ml"><span class="badge-icon" aria-label="最低單筆虧損">🛡️</span> -328.11 <span class="pct-muted">(-6.11%)</span></td></tr>
+<tr class="sym-group-odd"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">SSE:931087</span></th><td class="strat-name"><span class="dot strat-kbar" aria-hidden="true"></span>純K棒-EMA200 (DynBE)</td><td class="num">14</td><td class="num">57.14%</td><td class="num">+2,014.52</td><td class="num">1.79</td><td class="num">1,117.46</td><td class="num">1.80</td><td class="num">-558.90 <span class="pct-muted">(-8.00%)</span></td></tr>
+<tr class="sym-group-odd sym-last"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">SSE:931087</span></th><td class="strat-name"><span class="dot strat-st" aria-hidden="true"></span>20261203-SuperTrendPivot+EMA200</td><td class="num">13</td><td class="num">53.85%</td><td class="num">+2,808.84</td><td class="num win-pf"><span class="badge-icon" aria-label="最高PF">★</span> 4.71</td><td class="num">788.81</td><td class="num">3.56</td><td class="num">-399.18 <span class="pct-muted">(-8.00%)</span></td></tr>
+<tr class="sym-group-even sym-first"><th scope="row" class="sym-cell"><span class="sym-code">TWSE:IX0001</span><span class="sym-sub">台股｜加權指數 (TAIEX)</span></th><td class="strat-name"><span class="dot strat-fz" aria-hidden="true"></span>20261202-豐足安樂-Daily</td><td class="num">37</td><td class="num">54.05%</td><td class="num">+27,862.28</td><td class="num win-pf"><span class="badge-icon" aria-label="最高PF">★</span> 3.75</td><td class="num">2,873.69</td><td class="num">9.70</td><td class="num win-ml"><span class="badge-icon" aria-label="最低單筆虧損">🛡️</span> -2,873.69 <span class="pct-muted">(-6.70%)</span></td></tr>
+<tr class="sym-group-even"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">TWSE:IX0001</span></th><td class="strat-name"><span class="dot strat-re" aria-hidden="true"></span>20261203-強勢動能ReEntry</td><td class="num">57</td><td class="num">49.12%</td><td class="num">+21,702.72</td><td class="num">3.37</td><td class="num">2,918.23</td><td class="num">7.44</td><td class="num">-1,429.49 <span class="pct-muted">(-10.80%)</span></td></tr>
+<tr class="sym-group-even row-champion"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">TWSE:IX0001</span></th><td class="strat-name"><span class="dot strat-dual" aria-hidden="true"></span>20261203-豐足安樂-×-SuperTrend--低波動 <span class="champ-pill">多冠</span></td><td class="num">56</td><td class="num">53.57%</td><td class="num win-net"><span class="badge-icon" aria-label="最高損益">🏆</span> +36,601.20</td><td class="num">3.68</td><td class="num">2,569.09</td><td class="num win-ndd"><span class="badge-icon" aria-label="最高收益回撤比">👑</span> 14.25</td><td class="num">-1,376.84 <span class="pct-muted">(-7.57%)</span></td></tr>
+<tr class="sym-group-even"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">TWSE:IX0001</span></th><td class="strat-name"><span class="dot strat-kbar" aria-hidden="true"></span>純K棒-EMA200 (DynBE)</td><td class="num">41</td><td class="num win-wr">73.17%</td><td class="num">+28,444.50</td><td class="num">3.49</td><td class="num">3,688.31</td><td class="num">7.71</td><td class="num">-3,688.31 <span class="pct-muted">(-12.13%)</span></td></tr>
+<tr class="sym-group-even sym-last"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">TWSE:IX0001</span></th><td class="strat-name"><span class="dot strat-st" aria-hidden="true"></span>20261203-SuperTrendPivot+EMA200</td><td class="num">103</td><td class="num">52.43%</td><td class="num">+29,977.05</td><td class="num">2.91</td><td class="num">2,617.47</td><td class="num">11.45</td><td class="num">-1,304.50 <span class="pct-muted">(-13.63%)</span></td></tr>
+<tr class="sym-group-odd sym-first row-champion"><th scope="row" class="sym-cell"><span class="sym-code">TAIFEX:TXF1!</span><span class="sym-sub">台股｜台指期貨 (÷200)</span></th><td class="strat-name"><span class="dot strat-fz" aria-hidden="true"></span>20261202-豐足安樂-Daily <span class="champ-pill">多冠</span></td><td class="num">11</td><td class="num">63.64%</td><td class="num win-net"><span class="badge-icon" aria-label="最高損益">🏆</span> +23,129.00</td><td class="num win-pf"><span class="badge-icon" aria-label="最高PF">★</span> 5.10</td><td class="num">2,998.00</td><td class="num win-ndd"><span class="badge-icon" aria-label="最高收益回撤比">👑</span> 7.71</td><td class="num win-ml"><span class="badge-icon" aria-label="最低單筆虧損">🛡️</span> -2,998.00 <span class="pct-muted">(-6.00%)</span></td></tr>
+<tr class="sym-group-odd"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">TAIFEX:TXF1!</span></th><td class="strat-name"><span class="dot strat-re" aria-hidden="true"></span>20261203-強勢動能ReEntry</td><td class="num">30</td><td class="num">50.00%</td><td class="num">+17,705.00</td><td class="num">3.33</td><td class="num">3,202.00</td><td class="num">5.53</td><td class="num win-ml"><span class="badge-icon" aria-label="最低單筆虧損">🛡️</span> -1,599.00 <span class="pct-muted">(-6.00%)</span></td></tr>
+<tr class="sym-group-odd"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">TAIFEX:TXF1!</span></th><td class="strat-name"><span class="dot strat-dual" aria-hidden="true"></span>20261203-豐足安樂-×-SuperTrend--低波動</td><td class="num">14</td><td class="num">57.14%</td><td class="num">+22,660.00</td><td class="num">3.81</td><td class="num">3,729.00</td><td class="num">6.08</td><td class="num win-ml"><span class="badge-icon" aria-label="最低單筆虧損">🛡️</span> -2,850.00 <span class="pct-muted">(-6.00%)</span></td></tr>
+<tr class="sym-group-odd"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">TAIFEX:TXF1!</span></th><td class="strat-name"><span class="dot strat-kbar" aria-hidden="true"></span>純K棒-EMA200 (DynBE)</td><td class="num">14</td><td class="num win-wr">71.43%</td><td class="num">+19,013.00</td><td class="num">3.52</td><td class="num">4,009.00</td><td class="num">4.74</td><td class="num">-4,009.00 <span class="pct-muted">(-9.15%)</span></td></tr>
+<tr class="sym-group-odd sym-last"><th scope="row" class="sym-cell sym-cont"><span class="visually-hidden">TAIFEX:TXF1!</span></th><td class="strat-name"><span class="dot strat-st" aria-hidden="true"></span>20261203-SuperTrendPivot+EMA200</td><td class="num">38</td><td class="num">39.47%</td><td class="num">+6,104.00</td><td class="num">1.51</td><td class="num">5,053.00</td><td class="num">1.21</td><td class="num">-3,800.00 <span class="pct-muted">(-8.00%)</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3 ==================== -->
+    <section id="sec-profiles">
+      <h2>三、5 支正式策略：特性與適用商品速查卡</h2>
+      <div class="profile-grid">
+        <article class="profile-card">
+          <h3><span class="dot strat-fz" aria-hidden="true"></span>20261202-豐足安樂-Daily</h3>
+          <p class="profile-role">高波動／跨市場全能王｜核心底倉首選</p>
+          <p class="profile-meta"><strong>優勢</strong>：全歷史 <strong>獲利因子 (PF) 平均 3.58</strong>、<strong>收益回撤比 (Net/MaxDD) 平均 5.87</strong> 雙料冠軍；常態市（Pre-2025）12/12 全勝、防守與賺賠比最平衡。</p>
+          <p class="profile-meta"><strong>弱點</strong>：80 日突破門檻高、交易次數最少；在極易假突破的銅全歷史小虧 -0.13 點。</p>
+          <div class="pill-row">
+            <span class="sym-pill">BTCUSD</span>
+            <span class="sym-pill">GOLD</span>
+            <span class="sym-pill">HSI1!</span>
+            <span class="sym-pill">TXF1!</span>
+            <span class="sym-pill">SSE:931087</span>
+          </div>
+        </article>
+
+        <article class="profile-card">
+          <h3><span class="dot strat-re" aria-hidden="true"></span>20261203-強勢動能ReEntry</h3>
+          <p class="profile-role">高波動／強勢動能｜雙區間 12/12 全勝＋單筆虧損最低</p>
+          <p class="profile-meta"><strong>優勢</strong>：升級 v4 盤中即時停損＋6% 上限後，<strong>單筆最大虧損（平均 7.67% / 中位數 6.07%）為 5 支最低</strong>；具 Re-entry 二次上車，白銀與銅 Net/MaxDD 奪冠。</p>
+          <p class="profile-meta"><strong>弱點</strong>：20 日低點追蹤線在暴衝末端距離高點較遠，遇急殺仍可能回吐部分帳面浮盈。</p>
+          <div class="pill-row">
+            <span class="sym-pill">NQ1!</span>
+            <span class="sym-pill">SILVER</span>
+            <span class="sym-pill">COPPER</span>
+            <span class="sym-pill">GOLD</span>
+            <span class="sym-pill">NIKKEI</span>
+          </div>
+        </article>
+
+        <article class="profile-card">
+          <h3><span class="dot strat-dual" aria-hidden="true"></span>20261203-豐足安樂-×-SuperTrend--低波動</h3>
+          <p class="profile-role">中低波動／慢牛大指數王者｜突破 × 回檔雙引擎</p>
+          <p class="profile-meta"><strong>優勢</strong>：補齊單一 80 日突破的空窗，在慢牛指數爆發力極強——<strong>NQ1! Net/MaxDD 15.85</strong>、<strong>IX0001 14.25</strong>、<strong>DJI 7.22</strong> 三檔全場冠軍。</p>
+          <p class="profile-meta"><strong>弱點</strong>：進場頻率較高，常態市原物料銅小虧（11/12），不適合拿去硬扛高雜訊洗盤商品。</p>
+          <div class="pill-row">
+            <span class="sym-pill">NQ1!</span>
+            <span class="sym-pill">DJI</span>
+            <span class="sym-pill">TWSE:IX0001</span>
+            <span class="sym-pill">TXF1!</span>
+            <span class="sym-pill">GOLD</span>
+          </div>
+        </article>
+
+        <article class="profile-card">
+          <h3><span class="dot strat-kbar" aria-hidden="true"></span>純K棒-EMA200 (DynBE)</h3>
+          <p class="profile-role">穩定向上趨勢市｜全場最高勝率 (61%)＋最低連虧 (3.2次)</p>
+          <p class="profile-meta"><strong>優勢</strong>：勝率與連虧控制全場第一、實盤心理壓力最小；在常態市（2025 前）台指期勝率 80%（PF 8.35）、日經與黃金皆奪總損益第一。</p>
+          <p class="profile-meta"><strong>弱點</strong>：無過熱乖離濾網，遇到高波動暴漲暴跌或假突破（白銀、恆指）防守力偏弱。</p>
+          <div class="pill-row">
+            <span class="sym-pill">TXF1!</span>
+            <span class="sym-pill">NIKKEI</span>
+            <span class="sym-pill">TWSE:IX0001</span>
+            <span class="sym-pill">GOLD</span>
+          </div>
+        </article>
+
+        <article class="profile-card">
+          <h3><span class="dot strat-st" aria-hidden="true"></span>20261203-SuperTrendPivot+EMA200</h3>
+          <p class="profile-role">震盪洗盤／能源原物料補位王｜唯一純回檔低接型</p>
+          <p class="profile-meta"><strong>優勢</strong>：不追突破、等拉回止穩低接，進場成本低一截；<strong>雙區間 12/12 全勝</strong>，在 <strong>UKOIL（原油）</strong>雙區間淨利與 Net/MaxDD（5.58）大幅稱王。</p>
+          <p class="profile-meta"><strong>弱點</strong>：交易次數最多（1,109 次）、平均連虧較長（5.8 次），適合做突破策略的互補配置。</p>
+          <div class="pill-row">
+            <span class="sym-pill">UKOIL</span>
+            <span class="sym-pill">COPPER</span>
+            <span class="sym-pill">TWSE:IX0001</span>
+            <span class="sym-pill">NQ1!</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- 一眼配對速查表 -->
+      <h3 id="sec-pairing">一眼配對速查表（什麼商品配哪支最順手）</h3>
+      <div class="table-wrapper compact" tabindex="0" role="region" aria-labelledby="cap-pairing">
+        <table>
+          <caption id="cap-pairing">12 檔基準商品最佳主力與互補策略配對建議</caption>
+          <thead>
+            <tr>
+              <th scope="col">商品類別</th>
+              <th scope="col">代表標的</th>
+              <th scope="col">🥇 首選主力策略</th>
+              <th scope="col">🥈 最佳互補／備選</th>
+              <th scope="col">實測亮點</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>加密貨幣</td><td><code>BITSTAMP:BTCUSD</code></td><td><strong>20261202-豐足安樂-Daily</strong></td><td>20261203-強勢動能ReEntry</td><td>豐足 Net/MaxDD 11.28 斷層領先；ReEntry 單筆虧損壓至 8.33%</td></tr>
+            <tr><td>能源</td><td><code>TVC:UKOIL</code></td><td><strong>20261203-SuperTrendPivot+EMA200</strong></td><td>20261202-豐足安樂-Daily</td><td>專治假突破洗盤，雙區間淨利與 Net/MaxDD (5.58) 稱王</td></tr>
+            <tr><td>貴金屬（金）</td><td><code>TVC:GOLD</code></td><td><strong>20261202-豐足安樂-Daily</strong></td><td>純K棒-EMA200 / 強勢動能ReEntry</td><td>豐足全歷史 Net/MaxDD 9.16 奪冠；純K棒常態市最會賺</td></tr>
+            <tr><td>貴金屬（銀）</td><td><code>TVC:SILVER</code></td><td><strong>20261203-強勢動能ReEntry</strong></td><td>20261202-豐足安樂-Daily</td><td>ReEntry v4 奪最高 Net/MaxDD (4.88)，單筆虧損限 6.14%</td></tr>
+            <tr><td>工業金屬</td><td><code>FX:COPPER</code></td><td><strong>20261203-強勢動能ReEntry</strong></td><td>20261203-SuperTrendPivot+EMA200</td><td>ReEntry v4 全歷史淨利 (+0.86) 與 Net/MaxDD (0.76) 雙冠</td></tr>
+            <tr><td>美股科技</td><td><code>CME_MINI:NQ1!</code></td><td><strong>20261203-豐足安樂-×-ST--低波動</strong></td><td>強勢動能ReEntry / STPivot+EMA200</td><td>雙引擎全歷史 Net/MaxDD 高達 15.85 全場最高</td></tr>
+            <tr><td>美股藍籌</td><td><code>DJCFD:DJI</code></td><td><strong>20261203-豐足安樂-×-ST--低波動</strong></td><td>20261202-豐足安樂-Daily</td><td>雙引擎全歷史 (+30,246 點) 與 Pre-2025 雙冠</td></tr>
+            <tr><td>台股大盤</td><td><code>TWSE:IX0001</code></td><td><strong>20261203-豐足安樂-×-ST--低波動</strong></td><td>20261203-SuperTrendPivot+EMA200</td><td>雙引擎雙區間全勝（+36,601 點、Net/MaxDD 14.25）</td></tr>
+            <tr><td>台指期</td><td><code>TAIFEX:TXF1!</code></td><td><strong>20261202-豐足安樂-Daily</strong>（全歷史）<br><strong>純K棒-EMA200</strong>（常態市）</td><td>20261203-豐足安樂-×-ST--低波動</td><td>豐足大行情 Net/MaxDD 7.71；純K棒常態市勝率 80%</td></tr>
+            <tr><td>日股</td><td><code>SPREADEX:NIKKEI</code></td><td><strong>純K棒-EMA200 (DynBE)</strong></td><td>豐足安樂-Daily / 強勢動能ReEntry</td><td>純K棒雙區間總點數第一 (+29,828)；豐足 Net/MaxDD 6.53</td></tr>
+            <tr><td>港股</td><td><code>HKEX:HSI1!</code></td><td><strong>20261202-豐足安樂-Daily</strong></td><td>20261203-強勢動能ReEntry</td><td>豐足雙區間淨利、PF 與 Net/MaxDD (5.36) 全面壓制</td></tr>
+            <tr><td>陸股指數</td><td><code>SSE:931087</code></td><td><strong>20261202-豐足安樂-Daily</strong></td><td>20261203-強勢動能ReEntry</td><td>豐足 Net/MaxDD 5.37 防守最優；ReEntry 常態市領先</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      生成日期：2026-12-04｜資料來源：TradingView 日線 1D 實測回測（12 檔基準商品、純點數 1 點 = 1）｜僅供個人量化研究參考，過去績效不代表未來表現。
+    </div>
+  </footer>
+</body>
+</html>

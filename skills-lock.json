@@ -117,8 +117,8 @@
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "skillPath": "skills/poteto-help/SKILL.md",
-      "computedHash": "257b1c9dec99be51bba74dddc986955d318695db2f9e6c579cf25b66fcf7d43b",
-      "commit": "c81f1bf680803f9e3f0cade6adb62593f43fb61f"
+      "computedHash": "5a0749ed1b623b3511a6e598d700c73d0fe9e7296046bb3d0c54bede27d4e4da",
+      "commit": "0bd986baf1396abce4fdfbf9b9fad072c9ef1c5c"
     },
     "poteto-mode": {
       "source": "backnotprop/pstack",
