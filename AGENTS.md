@@ -36,3 +36,14 @@ The following secure coding rules are strictly enforced (and gated by `.agents/h
 - **UI Overlays & Dialogs**: Use native `<dialog>` (`showModal()`, `closedby`) and the **Popover API** (`popover`, `commandfor`) with CSS Anchor Positioning instead of custom JS modal/portal wrappers.
 - **Dates & Timezones**: Use `Temporal` and `Intl.DurationFormat` / `Intl.DateTimeFormat` for timezone-safe and DST-safe calculations instead of legacy mutable `Date` hacks.
 - **Performance & Responsiveness**: Yield long main-thread tasks using `scheduler.yield()`, optimize LCP/INP using `fetchpriority`, `content-visibility`, and native lazy loading.
+
+---
+
+# Trading Strategy Engineering Mandatory Auto-Load Rule
+
+Whenever a conversation or task involves **trading strategies, Pine Script, TradingView charts/backtesting, technical indicators, entry/exit/stop-loss logic, filter evaluation, or quantitative performance auditing**:
+
+1. **Mandatory Skill Auto-Load**: You MUST immediately read and follow `/home/aasun731/DataSelect/.agents/skills/trading-strategy-engineering/SKILL.md` before designing, modifying, backtesting, or reviewing any strategy code.
+2. **Enforce Dual-Role Audit**:
+   - **Code Reviewer**: Verify non-repainting, explicit `goLong`/`goShort` mutual exclusion, `strategy.position_avg_price` anchoring, bar-0 stop placement, inverted-stop breakeven guard, `extremePrice := na` initialization, and full-path `stopOK` coverage.
+   - **Quant Strategy Auditor**: Verify one-variable A/B testing, multi-symbol × multi-timeframe benchmarking, real fee/slippage stress tests, year-by-year price-weighting stability, gap tail risk, slot-crowding effects, and full regression re-tests after any code change.
