@@ -1,0 +1,55 @@
+name: MSCI Quarterly Institutional Watchlist Update
+
+on:
+  schedule:
+    # MSCI 每年 2/5/8/11 月底收盤生效 -> 每年 3/2、6/2、9/2、12/2 台灣時間 18:00 (UTC 10:00) 自動執行
+    - cron: '0 10 2 3,6,9,12 *'
+  workflow_dispatch: # 支援隨時在 GitHub Actions 網頁手動一鍵執行
+
+permissions:
+  contents: write
+
+jobs:
+  update-institutional-pool:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 檢出儲存庫代碼
+        uses: actions/checkout@v4
+
+      - name: 設定 Python 環境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 抓取最新全體被動/主動 ETF + MSCI 台灣 + 外資持股≥5% 選股池
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 twse_screener/build_institutional_pool.py
+
+      - name: 上傳最新觀察清單與明細 CSV（可直接於 Actions 頁面下載）
+        uses: actions/upload-artifact@v4
+        with:
+          name: institutional-watchlist-${{ github.run_number }}
+          path: |
+            twse_screener/data/*Watchlist_法人ETF外資_TOP1000.txt
+            twse_screener/data/institutional_pool_detail.csv
+            twse_screener/data/last_update_summary.txt
+          retention-days: 90
+
+      - name: 自動提交並推送最新清單至 main 分支
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add twse_screener/data/*Watchlist_法人ETF外資_TOP1000.txt \
+                  twse_screener/data/institutional_pool_detail.csv \
+                  twse_screener/data/last_update_summary.txt
+          if git diff --cached --quiet; then
+            echo "清單無異動，略過 commit。"
+          else
+            DATE_TW=$(TZ=Asia/Taipei date +%Y-%m-%d)
+            git commit -m "chore(watchlist): MSCI quarterly update (${DATE_TW})"
+            git push origin HEAD:main
+          fi
